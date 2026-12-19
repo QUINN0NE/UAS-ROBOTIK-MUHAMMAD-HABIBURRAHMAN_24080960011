@@ -1,0 +1,185 @@
+#VRML_SIM R2025a utf8
+
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackground.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/floors/protos/RectangleArena.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/robots/gctronic/e-puck/protos/E-puck.proto"
+
+WorldInfo {
+  info [
+    "Project 3: Line Follower PID + Navigasi Persimpangan + Recovery (Track Soal UAS)"
+    "Nama: MUHAMMAD HABIBURRAHMAN | NIM: 24080960011 | Kelas: TIF 5D"
+    "Mata Kuliah: Robotika (Dosen: Solichudin, M.T.) - UIN Walisongo Semarang"
+  ]
+  title "Project 3 - Line Follower PID (UAS Robotika)"
+  basicTimeStep 16
+}
+Viewpoint {
+  orientation -0.46819314917301713 0.33372343189802184 0.8181832594655426 1.7987525549611785
+  position 0.10181471916797499 -2.1635731858028873 2.243198750093243
+}
+TexturedBackground {
+}
+TexturedBackgroundLight {
+}
+RectangleArena {
+  floorSize 2.4 2.4
+  floorTileSize 2.4 2.4
+  floorAppearance PBRAppearance {
+    baseColorMap ImageTexture {
+      url [
+        "track_soal_uas.png"
+      ]
+    }
+    roughness 1
+    metalness 0
+  }
+  wallHeight 0.05
+}
+DEF EPUCK E-puck {
+  hidden position_0_0 487.77570924734385
+  hidden position_0_1 419.0782687459563
+  hidden rotation_1 0 -0.9999999999999999 0 2.3127447126638905
+  hidden rotation_2 0 0.9999999999999999 0 4.388038472103572
+  translation 0.912067 -0.849441 0.000373517
+  rotation 0.14309198283719088 0.13921098330268764 -0.9798698824719637 0.0260849
+  controller "p3_line_follower_pid"
+  turretSlot [
+    GPS {
+    }
+  ]
+  groundSensorsSlot [
+    Solid {
+      children [
+        Pose {
+          translation 0.005 0 0.011
+          children [
+            Shape {
+              appearance PBRAppearance {
+                baseColor 0.1 0.24 0.55
+                roughness 0.5
+                metalness 0
+              }
+              geometry Box {
+                size 0.014 0.058 0.002
+              }
+            }
+          ]
+        }
+        DistanceSensor {
+          translation 0.006 0.0245 0.003
+          rotation 0 1 0 1.570796
+          children [
+            DEF GS_BOX Shape {
+              appearance PBRAppearance {
+                baseColor 0.2 0.2 0.2
+                roughness 0.4
+                metalness 0
+              }
+              geometry Box {
+                size 0.002 0.003 0.002
+              }
+            }
+          ]
+          name "gs0"
+          lookupTable [
+            0 1000 0.002
+            0.016 300 0.004
+          ]
+          type "infra-red"
+        }
+        DistanceSensor {
+          translation 0.006 0.0175 0.003
+          rotation 0 1 0 1.570796
+          children [
+            USE GS_BOX
+          ]
+          name "gs1"
+          lookupTable [
+            0 1000 0.002
+            0.016 300 0.004
+          ]
+          type "infra-red"
+        }
+        DistanceSensor {
+          translation 0.006 0.0105 0.003
+          rotation 0 1 0 1.570796
+          children [
+            USE GS_BOX
+          ]
+          name "gs2"
+          lookupTable [
+            0 1000 0.002
+            0.016 300 0.004
+          ]
+          type "infra-red"
+        }
+        DistanceSensor {
+          translation 0.006 0.0035 0.003
+          rotation 0 1 0 1.570796
+          children [
+            USE GS_BOX
+          ]
+          name "gs3"
+          lookupTable [
+            0 1000 0.002
+            0.016 300 0.004
+          ]
+          type "infra-red"
+        }
+        DistanceSensor {
+          translation 0.006 -0.0035 0.003
+          rotation 0 1 0 1.570796
+          children [
+            USE GS_BOX
+          ]
+          name "gs4"
+          lookupTable [
+            0 1000 0.002
+            0.016 300 0.004
+          ]
+          type "infra-red"
+        }
+        DistanceSensor {
+          translation 0.006 -0.0105 0.003
+          rotation 0 1 0 1.570796
+          children [
+            USE GS_BOX
+          ]
+          name "gs5"
+          lookupTable [
+            0 1000 0.002
+            0.016 300 0.004
+          ]
+          type "infra-red"
+        }
+        DistanceSensor {
+          translation 0.006 -0.0175 0.003
+          rotation 0 1 0 1.570796
+          children [
+            USE GS_BOX
+          ]
+          name "gs6"
+          lookupTable [
+            0 1000 0.002
+            0.016 300 0.004
+          ]
+          type "infra-red"
+        }
+        DistanceSensor {
+          translation 0.006 -0.0245 0.003
+          rotation 0 1 0 1.570796
+          children [
+            USE GS_BOX
+          ]
+          name "gs7"
+          lookupTable [
+            0 1000 0.002
+            0.016 300 0.004
+          ]
+          type "infra-red"
+        }
+      ]
+    }
+  ]
+}

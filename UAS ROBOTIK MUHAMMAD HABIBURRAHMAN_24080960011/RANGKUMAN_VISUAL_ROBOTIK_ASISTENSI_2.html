@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rangkuman Visual Asistensi Robotika (07 Des 2026) — Persiapan UAS Webots</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding-bottom: 64px;
+    }
+
+    code, .mono {
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      font-size: 0.87em;
+      background: var(--surface-soft);
+      color: #1e293b;
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 28px 20px 0;
+    }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .badge.green { background: var(--emerald-soft); color: var(--emerald); }
+    .badge.amber { background: var(--amber-soft); color: var(--amber); }
+    .badge.rose  { background: var(--rose-soft); color: var(--rose); }
+
+    h1 {
+      font-size: clamp(1.4rem, 2.4vw, 1.95rem);
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .lead {
+      color: var(--muted);
+      font-size: 0.98rem;
+      max-width: 78ch;
+    }
+
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .nav-pills a {
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface-soft);
+      padding: 7px 13px;
+      border-radius: 10px;
+      transition: all 0.16s ease;
+    }
+    .nav-pills a:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+    .card h2 {
+      font-size: 1.22rem;
+      margin-bottom: 6px;
+      letter-spacing: -0.01em;
+    }
+    .card-sub {
+      color: var(--muted);
+      font-size: 0.93rem;
+      margin-bottom: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .sim-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .sim-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--surface-soft); color: var(--text); }
+    .btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn.warn.active {
+      background: var(--rose);
+      border-color: var(--rose);
+      color: #ffffff;
+    }
+    .btn.green.active {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #ffffff;
+    }
+
+    canvas.sim-canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      background: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
+
+    .console-strip {
+      margin-top: 10px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      line-height: 1.5;
+    }
+
+    .callout {
+      padding: 13px 15px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 0.91rem;
+      margin-bottom: 12px;
+    }
+    .callout.blue  { background: var(--accent-soft); border-color: #bfdbfe; }
+    .callout.green { background: var(--emerald-soft); border-color: #a7f3d0; }
+    .callout.amber { background: var(--amber-soft); border-color: #fde68a; }
+    .callout.rose  { background: var(--rose-soft); border-color: #fecdd3; }
+    .callout strong { display: block; margin-bottom: 3px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.91rem;
+      margin-top: 6px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-soft);
+      font-weight: 700;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    ul.clean-list {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.93rem;
+    }
+
+    .formula-box {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      line-height: 1.6;
+      margin: 10px 0;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HERO -->
+    <header class="hero">
+      <div class="badge-row">
+        <span class="badge">Asistensi Robotika Webots</span>
+        <span class="badge green">7 Desember 2026 &bull; Pak Solichudin</span>
+        <span class="badge amber">Target UAS: 18 Desember</span>
+      </div>
+      <h1>Rangkuman Materi &amp; Evaluasi Project Webots e-puck</h1>
+      <p class="lead">
+        Ringkasan lengkap hasil review langsung bersama Pak Solichudin dari presentasi mahasiswa (<strong>Maynasha</strong>, <strong>Listiani</strong>, <strong>Nadilla</strong>, dan <strong>Bagas</strong>), lengkap dengan simulasi interaktif penyebab error dan syarat wajib lolos UAS.
+      </p>
+      <nav class="nav-pills">
+        <a href="#ringkasan">1. Peta Evaluasi Project</a>
+        <a href="#sim-p1">2. Simulasi Project 1 (Deadlock vs 180&deg;)</a>
+        <a href="#sim-p3">3. Simulasi Project 3 (PID + GPS Stop)</a>
+        <a href="#syarat-uas">4. Pertanyaan Wajib PID &amp; Checklist UAS</a>
+      </nav>
+    </header>
+
+    <!-- SECTION 1: RINGKASAN EVALUASI -->
+    <section id="ringkasan" class="card">
+      <h2>1. Ringkasan Temuan &amp; Arahan Asistensi</h2>
+      <p class="card-sub">Selama 70 menit asistensi, Pak Solichudin mengecek Project 1 hingga Project 3 dari beberapa mahasiswa dan memberikan perbaikan langsung yang berlaku untuk seluruh kelas.</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Project</th>
+            <th>Tujuan Utama</th>
+            <th>Masalah yang Sering Muncul di Rekaman</th>
+            <th>Solusi Wajib dari Pak Solichudin</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Project 1</strong><br/><span class="mono">Obstacle Avoidance</span></td>
+            <td>Robot bergerak bebas menghindari kotak &amp; dinding tanpa menabrak.</td>
+            <td>
+              Robot <strong>berhenti di pojok (deadlock)</strong> atau <strong>muter-muter seperti mabuk</strong> karena ambang jarak sensor terlalu jauh (bingung bedakan objek dan dinding).
+            </td>
+            <td>
+              Turunkan threshold jarak deteksi, seimbangkan durasi <code>backstep</code> &amp; <code>turnstep</code> (misal <code>12</code> dan <code>13</code>), serta tambahkan manuver <strong>putar balik 180&deg;</strong> saat terpojok.
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Project 2</strong><br/><span class="mono">Line Follower (+ Obstacle)</span></td>
+            <td>Robot mengikuti garis hitam dan melewati/menghindari rintangan.</td>
+            <td>
+              Sensor kiri-kanan tidak imbang (ada warning konsol), track terlalu lebar, atau track hanya lingkaran polos (cenderung belok satu arah saja).
+            </td>
+            <td>
+              Samakan pasangan sensor kiri-kanan (<code>ps</code> simetris), rapikan lebar garis, dan buat track kombinasi <strong>lurus, belok kiri, serta belok kanan</strong>.
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Project 3</strong><br/><span class="mono">Line Follower PID (+ GPS)</span></td>
+            <td>Robot menyusuri garis secara <strong>halus &amp; stabil</strong> dengan kontrol PID, lalu berhenti atau putar balik di finish.</td>
+            <td>
+              Tidak tahu rumus matematis PID di dalam kode (sekadar copy dari AI) dan robot berjalan terus (looping tanpa henti).
+            </td>
+            <td>
+              Pahami rumus PID di kode + hubungkan dengan metode <strong>Ziegler-Nichols (ZN1/ZN2)</strong> di PPT, hitung manual di kertas, serta gunakan <strong>GPS Checkpoint</strong> agar berhenti setelah 1 putaran.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SECTION 2: SIMULASI PROJECT 1 -->
+    <section id="sim-p1" class="card">
+      <h2>2. Visualisasi Project 1: Kenapa Robot "Mabuk" / Terjebak di Pojok?</h2>
+      <p class="card-sub">Visualisasi masalah yang dialami Listiani dan Nadilla saat demo: ambang deteksi yang terlalu jauh atau durasi belok yang tidak seimbang.</p>
+
+      <div class="grid-2">
+        <div class="sim-box">
+          <div class="sim-toolbar">
+            <div class="btn-group">
+              <button class="btn warn active" id="p1BtnBug" type="button">Mode Masalah (Threshold Jauh / Pojok)</button>
+              <button class="btn green" id="p1BtnFix" type="button">Mode Solusi (Seimbang + Putar 180&deg;)</button>
+            </div>
+          </div>
+          <canvas id="canvasP1" class="sim-canvas" width="560" height="310"></canvas>
+          <div class="console-strip" id="logP1">
+            [SIMULASI] Threshold sensor terlalu sensitif -> robot bingung di pojok arena!
+          </div>
+        </div>
+
+        <div>
+          <div class="callout rose">
+            <strong>Penyebab Robot Berputar-Putar ("Kayak Mabuk")</strong>
+            Saat nilai ambang jarak di <code>#define</code> terlalu besar (terlalu jauh), sensor membaca dinding dan kotak bersamaan sebelum robot sempat mendekat, sehingga robot terus ragu antara belok kiri, kanan, atau mundur.
+          </div>
+          <div class="callout green">
+            <strong>Cara Memperbaiki (Arahan Pak Solichudin)</strong>
+            <ul class="clean-list" style="margin-top:6px;">
+              <li>Gunakan parameter terstruktur seperti contoh kode Nadilla: <code>DETECT</code>, <code>DANGER</code>, <code>CLOSE</code>, <code>K_STEER</code>.</li>
+              <li>Seimbangkan jumlah langkah mundur &amp; putar (misal <code>BACK_STEPS = 12</code>, <code>TURN_STEPS = 13</code>, <code>CLEAR = 10</code>) agar gerak tidak patah.</li>
+              <li>Tambahkan kondisi <strong>putar balik 180&deg;</strong> bila kedua sensor depan terhalang di pojok arena.</li>
+            </ul>
+          </div>
+          <div class="callout amber">
+            <strong>Catatan Bahasa Pemrograman</strong>
+            Kenali bahasa yang dipakai: jika kode memakai <code>from controller import Robot</code> dan <code>import math</code>, itu <strong>Python</strong> (bukan C).
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: SIMULASI PROJECT 3 PID + GPS -->
+    <section id="sim-p3" class="card">
+      <h2>3. Visualisasi Project 3: Line Follower PID + GPS Checkpoint</h2>
+      <p class="card-sub">Mengadopsi implementasi <strong>Bagas Prabowo Waseso</strong> (<code>pid.c</code>): 3 ground sensor berbobot <code>[-2.0, 0.0, +2.0]</code>, kontrol PID + Low-Pass Filter, dan GPS untuk berhenti otomatis setelah 1 putaran.</p>
+
+      <div class="grid-2">
+        <div class="sim-box">
+          <div class="sim-toolbar">
+            <div class="btn-group">
+              <button class="btn active" id="p3BtnPid" type="button">PID + Filter D + GPS Stop</button>
+              <button class="btn warn" id="p3BtnBang" type="button">Tanpa PID (Kaku / Melebar)</button>
+            </div>
+            <button class="btn" id="p3BtnReset" type="button">Reset Lap</button>
+          </div>
+          <canvas id="canvasP3" class="sim-canvas" width="560" height="310"></canvas>
+          <div class="console-strip" id="logP3">
+            GPS[0.00, -0.42] | Garis:010 | Err:+0.00 | PID:+0.00 | L:4.00 R:4.00
+          </div>
+        </div>
+
+        <div>
+          <div class="callout blue">
+            <strong>Cara Kerja Pembacaan Error &amp; PID di Kode</strong>
+            Tiga sensor bawah (<code>gs0, gs1, gs2</code>) membaca garis hitam (<code>&lt; 600.0</code>) dan diberi bobot posisi <code>[-2.0, 0.0, +2.0]</code>. Jika sensor kiri kena garis, error negatif membuat roda kanan lebih cepat agar robot halus kembali ke tengah.
+          </div>
+
+          <div class="formula-box">
+            #define KP 1.05 &nbsp;// Proporsional (respon langsung)<br/>
+            #define KI 0.01 &nbsp;// Integral (koreksi akumulasi error)<br/>
+            #define KD 0.40 &nbsp;// Derivatif (redam goyangan belokan)<br/>
+            #define ALPHA_D 0.70 &nbsp;// Low-Pass Filter turunan<br/>
+            #define TARGET_LAP 1 // Stop saat kembali ke GPS Start
+          </div>
+
+          <div class="callout green">
+            <strong>Fungsi GPS Checkpoint (Pengembangan Bagas)</strong>
+            Tanpa GPS, robot pada jalur tertutup (<em>closed-loop</em>) akan berputar selamanya. Dengan menyimpan koordinat awal (<code>START_X = 0.0</code>, <code>START_Y = -0.423005</code>), robot otomatis berhenti tepat setelah 1 putaran penuh.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: PERTANYAAN WAJIB PID & CHECKLIST UAS -->
+    <section id="syarat-uas" class="card">
+      <h2>4. Pertanyaan Wajib UAS dari Pak Solichudin &amp; Checklist Final</h2>
+      <p class="card-sub">Poin-poin yang langsung ditanyakan Pak Solichudin kepada mahasiswa saat evaluasi Project 3 dan wajib dikuasai sebelum tanggal <strong>18 Desember</strong>.</p>
+
+      <div class="grid-2">
+        <div class="callout amber" style="margin-bottom:0;">
+          <strong>Pertanyaan Kritis Mengenai Kontrol PID</strong>
+          <ul class="clean-list" style="margin-top:8px;">
+            <li><strong>Dari mana angka KP, KI, KD berasal?</strong> Meskipun dibantu AI untuk mencari angka optimal, Anda wajib membuka baris rumus PID di kode programnya.</li>
+            <li><strong>Pakai metode PID ke berapa?</strong> Cocokkan rumus di program dengan materi PPT (metode <strong>Ziegler-Nichols: ZN1 atau ZN2</strong>, atau bentuk persamaan Laplace / matematis).</li>
+            <li><strong>Bisa menghitung manual di kertas?</strong> Mahasiswa harus mampu menurunkan kembali nilai P, I, D secara teoritis di kertas, lalu men-<em>tuning</em> ulang manual bila belokan kanan-kiri masih goyang.</li>
+          </ul>
+        </div>
+
+        <div class="callout blue" style="margin-bottom:0;">
+          <strong>Checklist Wajib Lolos UAS (18 Desember)</strong>
+          <ul class="clean-list" style="margin-top:8px;">
+            <li>Kode Project 1, 2, dan 3 <strong>berkesinambungan</strong> (ada pengembangan fitur/kontrol) dan bebas warning merah di jendela konsol Webots.</li>
+            <li>Track Project 3 bukan lingkaran polos, melainkan punya kombinasi <strong>belok kanan, belok kiri, dan jalan lurus</strong> (garis hitam tidak terlalu tebal).</li>
+            <li>Lengkapi <strong>identitas program</strong> (judul, nama, NIM) di WorldInfo dan komentar atas file kode.</li>
+            <li>Di akhir lintasan: robot <strong>berhenti</strong> di garis finish atau <strong>putar balik</strong> 180&deg; (bisa memakai GPS checkpoint).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         SIMULASI 1: PROJECT 1 (DEADLOCK / MABUK VS SEIMBANG + PUTAR 180)
+         ===================================================================== */
+      const c1 = document.getElementById('canvasP1');
+      const ctx1 = c1.getContext('2d');
+      const log1 = document.getElementById('logP1');
+      const btnBug = document.getElementById('p1BtnBug');
+      const btnFix = document.getElementById('p1BtnFix');
+      let p1Mode = 'bug';
+      let p1Time = 0;
+
+      function setP1Mode(m) {
+        p1Mode = m;
+        p1Time = 0;
+        btnBug.classList.toggle('active', m === 'bug');
+        btnFix.classList.toggle('active', m === 'fix');
+      }
+      btnBug.addEventListener('click', () => setP1Mode('bug'));
+      btnFix.addEventListener('click', () => setP1Mode('fix'));
+
+      function drawP1() {
+        p1Time += 0.032;
+        const w = c1.width, h = c1.height;
+        ctx1.fillStyle = '#0f172a';
+        ctx1.fillRect(0, 0, w, h);
+
+        // Arena floor + walls
+        ctx1.fillStyle = '#f8fafc';
+        ctx1.fillRect(28, 22, w - 56, h - 44);
+        ctx1.strokeStyle = '#334155';
+        ctx1.lineWidth = 6;
+        ctx1.strokeRect(28, 22, w - 56, h - 44);
+
+        // Wooden obstacle boxes
+        const boxes = [[190, 90, 44, 44], [330, 170, 44, 44], [435, 60, 44, 44]];
+        boxes.forEach(([bx, by, bw, bh]) => {
+          ctx1.fillStyle = '#b45309';
+          ctx1.fillRect(bx, by, bw, bh);
+          ctx1.strokeStyle = '#78350f';
+          ctx1.lineWidth = 2;
+          ctx1.strokeRect(bx, by, bw, bh);
+        });
+
+        let rx, ry, ang;
+        if (p1Mode === 'bug') {
+          // Robot moves into top-right corner and jitters/spins confused
+          const t = Math.min(1, p1Time / 2.2);
+          rx = 95 + t * 380;
+          ry = 220 - t * 145;
+          if (t >= 1) {
+            ang = Math.sin(p1Time * 9) * 0.65 - 0.5;
+            log1.textContent = '[DEADLOCK / MABUK] ds_left=820 ds_right=790 | Bingung di pojok (Threshold terlalu jauh)!';
+          } else {
+            ang = -0.35 + Math.sin(p1Time * 6) * 0.15;
+            log1.textContent = '[MAJU] Threshold jauh -> sensor mulai baca dinding & kotak bersamaan...';
+          }
+        } else {
+          // Smooth patrol + 180 turn at corner
+          const cycle = p1Time % 6.0;
+          if (cycle < 2.2) {
+            const u = cycle / 2.2;
+            rx = 95 + u * 350;
+            ry = 215 - u * 120;
+            ang = -0.32;
+            log1.textContent = '[MAJU SEIMBANG] Jalur bersih | L=4.00 R=4.00';
+          } else if (cycle < 3.4) {
+            rx = 445; ry = 95;
+            const u = (cycle - 2.2) / 1.2;
+            ang = -0.32 + u * Math.PI;
+            log1.textContent = '[AMAN] Pojok terdeteksi (CLOSE) -> Mundur & Putar Balik 180 deg!';
+          } else {
+            const u = (cycle - 3.4) / 2.6;
+            rx = 445 - u * 350;
+            ry = 95 + u * 120;
+            ang = -0.32 + Math.PI;
+            log1.textContent = '[LANJUT] Berhasil keluar dari pojok tanpa deadlock | BACK=12 TURN=13';
+          }
+        }
+
+        // Draw e-puck robot + sensor cone
+        ctx1.save();
+        ctx1.translate(rx, ry);
+        ctx1.rotate(ang);
+
+        const coneLen = p1Mode === 'bug' ? 95 : 46;
+        ctx1.fillStyle = p1Mode === 'bug' ? 'rgba(225, 29, 72, 0.18)' : 'rgba(16, 185, 129, 0.18)';
+        ctx1.beginPath();
+        ctx1.moveTo(0, 0);
+        ctx1.lineTo(coneLen, -34);
+        ctx1.lineTo(coneLen, 34);
+        ctx1.closePath();
+        ctx1.fill();
+
+        ctx1.fillStyle = '#0f172a';
+        ctx1.beginPath();
+        ctx1.arc(0, 0, 15, 0, Math.PI * 2);
+        ctx1.fill();
+        ctx1.strokeStyle = p1Mode === 'bug' ? '#fb7185' : '#34d399';
+        ctx1.lineWidth = 3;
+        ctx1.stroke();
+
+        // Direction nose
+        ctx1.fillStyle = '#fbbf24';
+        ctx1.beginPath();
+        ctx1.arc(10, 0, 3.5, 0, Math.PI * 2);
+        ctx1.fill();
+        ctx1.restore();
+
+        requestAnimationFrame(drawP1);
+      }
+      requestAnimationFrame(drawP1);
+
+      /* =====================================================================
+         SIMULASI 2: PROJECT 3 (PID + GPS CHECKPOINT VS NON-PID)
+         ===================================================================== */
+      const c3 = document.getElementById('canvasP3');
+      const ctx3 = c3.getContext('2d');
+      const log3 = document.getElementById('logP3');
+      const btnPid = document.getElementById('p3BtnPid');
+      const btnBang = document.getElementById('p3BtnBang');
+      let p3Mode = 'pid';
+      let lapProgress = 0;
+      let stopped = false;
+
+      // Track combining left, right, and straight segments (closed loop)
+      const trackPts = [
+        [120, 240], [260, 240], [390, 240], [460, 210], [470, 145],
+        [430, 85],  [330, 80],  [280, 130], [230, 165], [160, 140],
+        [105, 95],  [75, 145],  [85, 210],  [120, 240]
+      ];
+
+      function sampleTrack(u) {
+        const total = trackPts.length - 1;
+        const scaled = (u % 1) * total;
+        const idx = Math.floor(scaled);
+        const frac = scaled - idx;
+        const p0 = trackPts[idx];
+        const p1 = trackPts[Math.min(total, idx + 1)];
+        const x = p0[0] + (p1[0] - p0[0]) * frac;
+        const y = p0[1] + (p1[1] - p0[1]) * frac;
+        const dx = p1[0] - p0[0], dy = p1[1] - p0[1];
+        return { x, y, ang: Math.atan2(dy, dx) };
+      }
+
+      function resetP3(mode) {
+        if (mode) p3Mode = mode;
+        lapProgress = 0;
+        stopped = false;
+        btnPid.classList.toggle('active', p3Mode === 'pid');
+        btnBang.classList.toggle('active', p3Mode === 'bang');
+      }
+      btnPid.addEventListener('click', () => resetP3('pid'));
+      btnBang.addEventListener('click', () => resetP3('bang'));
+      document.getElementById('p3BtnReset').addEventListener('click', () => resetP3());
+
+      function drawP3() {
+        const w = c3.width, h = c3.height;
+        ctx3.fillStyle = '#0f172a';
+        ctx3.fillRect(0, 0, w, h);
+
+        // White arena surface
+        ctx3.fillStyle = '#f8fafc';
+        ctx3.fillRect(28, 22, w - 56, h - 44);
+
+        // Combination track (thin crisp line per Pak Solichudin's feedback)
+        ctx3.strokeStyle = '#0f172a';
+        ctx3.lineWidth = 9;
+        ctx3.lineCap = 'round';
+        ctx3.lineJoin = 'round';
+        ctx3.beginPath();
+        trackPts.forEach(([px, py], i) => {
+          if (i === 0) ctx3.moveTo(px, py);
+          else ctx3.lineTo(px, py);
+        });
+        ctx3.stroke();
+
+        // GPS Start/Finish Checkpoint Marker
+        ctx3.fillStyle = '#059669';
+        ctx3.fillRect(114, 226, 12, 28);
+        ctx3.font = 'bold 10px JetBrains Mono, monospace';
+        ctx3.fillStyle = '#059669';
+        ctx3.fillText('GPS START (0.0, -0.42)', 72, 272);
+
+        if (!stopped) {
+          lapProgress += (p3Mode === 'pid' ? 0.0028 : 0.0022);
+          if (p3Mode === 'pid' && lapProgress >= 1.0) {
+            lapProgress = 1.0;
+            stopped = true;
+          } else if (lapProgress >= 1.0) {
+            lapProgress -= 1.0;
+          }
+        }
+
+        const pos = sampleTrack(lapProgress);
+        const wobble = p3Mode === 'pid'
+          ? Math.sin(lapProgress * 35) * 1.5
+          : Math.sin(lapProgress * 55) * 13;
+        const rx = pos.x + Math.cos(pos.ang + Math.PI / 2) * wobble;
+        const ry = pos.y + Math.sin(pos.ang + Math.PI / 2) * wobble;
+
+        // Draw robot
+        ctx3.save();
+        ctx3.translate(rx, ry);
+        ctx3.rotate(pos.ang);
+        ctx3.fillStyle = '#0f172a';
+        ctx3.beginPath();
+        ctx3.arc(0, 0, 14, 0, Math.PI * 2);
+        ctx3.fill();
+        ctx3.strokeStyle = stopped ? '#fbbf24' : (p3Mode === 'pid' ? '#34d399' : '#fb7185');
+        ctx3.lineWidth = 3;
+        ctx3.stroke();
+
+        // 3 ground sensors at front
+        [-7, 0, 7].forEach((sy) => {
+          ctx3.fillStyle = Math.abs(sy - wobble * 0.4) < 5 ? '#22c55e' : '#cbd5e1';
+          ctx3.beginPath();
+          ctx3.arc(10, sy, 2.5, 0, Math.PI * 2);
+          ctx3.fill();
+        });
+        ctx3.restore();
+
+        if (stopped) {
+          log3.textContent = '>>> PUTARAN KE-1 SELESAI! <<< | GPS Checkpoint tercapai -> Motor STOP (0.00)';
+        } else if (p3Mode === 'pid') {
+          const err = (wobble * 0.03).toFixed(2);
+          log3.textContent = `GPS[${((rx-120)/200).toFixed(2)}, ${((ry-240)/200).toFixed(2)}] | Garis:010 | Err:${err} | PID:${(err*1.05).toFixed(2)} | Halus & Stabil`;
+        } else {
+          log3.textContent = '[TANPA PID & GPS] Gerakan zig-zag melebar di tikungan & looping terus tanpa berhenti!';
+        }
+
+        requestAnimationFrame(drawP3);
+      }
+      requestAnimationFrame(drawP3);
+    })();
+  </script>
+</body>
+</html>
+
